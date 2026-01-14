@@ -12,8 +12,7 @@ class App(ttk.Window):
         self.geometry("400x100")
         self.title('Sales Data Cleaner')
 
-        self.original_table = pd.read_csv("csv/sales.csv", header=None)
-
+        self.original_table = pd.DataFrame()
         self.table = self.original_table.copy()
         
         self.headers = self.table.columns.tolist()
@@ -75,11 +74,11 @@ class App(ttk.Window):
         if file_path:
             try:
                 self.filename = file_path
-                self.file_label.config(text=file_path.split("/")[-1]) # Show just filename
+                self.file_label.config(text=file_path.split("/")[-1])
                 self.original_table = pd.read_csv(self.filename, header=None)
                 self.table = self.original_table.copy()
                 self.refresh_listbox()
-                self.update_header() # Trigger header fix immediately upon load
+                self.update_header()
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to load file: {e}")
 
@@ -87,7 +86,7 @@ class App(ttk.Window):
         val = self.deadzone.get()
         if not val: return
 
-        if self.original_table is None: return
+        if self.original_table.empty: return
         
         self.table = self.original_table.copy()
 
@@ -107,14 +106,14 @@ class App(ttk.Window):
             self.listbox.insert(tk.END, col)
 
     def apply_filter(self):
-        if self.table is None: return
+        if self.table.empty: return
 
         selected_indices = self.listbox.curselection()
         selected_cols = [self.listbox.get(i) for i in selected_indices]
 
         if not selected_cols:
             filtered = self.table.drop_duplicates()
-        else :
+        else:
             filtered = self.table.drop_duplicates(subset=selected_cols)
         
         save_path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV Files", "*.csv")])
@@ -122,6 +121,9 @@ class App(ttk.Window):
             filtered.to_csv(save_path, index=False)
             messagebox.showinfo("Success", f"Filtered data saved to {save_path}")
 
-if __name__ == "__main__":
+def main():
     app = App()
     app.mainloop()
+
+if __name__ == "__main__":
+    main()
